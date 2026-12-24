@@ -1,6 +1,6 @@
-const N=`float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}float fb(vec2 p){return ns(p)*.55+ns(p*2.3)*.3+ns(p*5.1)*.15;}`;
+const N=`float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.55);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}float fb(vec2 p){return ns(p)*.55+ns(p*2.3)*.3+ns(p*5.1)*.15;}\n`;
 export default function(o){const{Q,T,cam,world,dome,sun,mobile:mb,track,len,C3}=o,{Mesh,Geo,Attr,Plane,Basic,Std,V3}=C3,
-U={uT:{value:0},uFill:{value:.35},tR:{value:null},uRes:{value:[1,1]}},RT=T.userData.RT.constructor,cars=[],ground=[],lamps=[];
+U={uT:{value:0},uFill:{value:.35},tR:{value:null},uRes:{value:[1,1]}},E=T.userData.RT,RT=E.isWebGLCubeRenderTarget?Object.getPrototypeOf(E.constructor):E.constructor,cars=[],ground=[],lamps=[];
 const patch=(m,key,u,f)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,u);f(s)};m.customProgramCacheKey=()=>key;m.needsUpdate=true};
 const wpos=s=>{s.vertexShader='varying vec3 vW;varying vec2 vU;\n'+s.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
 vec4 wp=vec4(transformed,1.);
@@ -80,7 +80,7 @@ c=aces(c*1.15);c=pow(c,vec3(1./2.2));c*=1.-.28*pow(length(v-.5)*1.35,3.);
 gl_FragColor=vec4(c+(fract(sin(dot(v+uT,vec2(12.9,78.2)))*43758.5)-.5)/128.,1.);}`);
 let W=0,H=0,main,ref,a1,a2,mir,prev=[];
 const size=()=>{const w=Q.domElement.width,h=Q.domElement.height;if(w===W&&h===H)return;W=w;H=h;[main,ref,a1,a2].forEach(r=>r?.dispose());
-const D=sun.shadow.map?.depthTexture?.constructor,opt={type:1016};main=new RT(w,h,{...opt,samples:mb?0:4});if(D&&!mb)main.depthTexture=new D(w,h);
+const D=sun.shadow.map?.depthTexture?.constructor,opt={type:1016};main=new RT(w,h,{...opt,samples:mb?0:4});if(D&&!mb){main.depthTexture=new D(w,h)}
 ref=new RT(w>>(mb?2:1),h>>(mb?2:1),opt);a1=new RT(w>>2,h>>2,opt);a2=new RT(w>>3,h>>3,opt);U.tR.value=ref.texture;U.uRes.value=[w,h]};
 const draw=(m,target)=>{quad.material=m;Q.setRenderTarget(target);Q.render(quad,cam)};
 return{
